@@ -56,9 +56,9 @@ Missing any header returns `401`:
 ```
 
 An invalid credential or an authenticated-but-under-scoped subscriber
-account surfaces as a tool-level error (e.g. `HTTP 401 ... (warning
-header: Invalid Scope [APP001])`), not an HTTP-level error from this
-server — see Known Gaps.
+account surfaces as a tool-level `unauthorized` error envelope (message
+includes the vendor's own detail, e.g. `Invalid Scope [APP001]`), not an
+HTTP-level error from this server — see Known Gaps.
 
 ## Environment Variables
 
@@ -70,7 +70,7 @@ server — see Known Gaps.
 ## MCP Endpoint
 
 - `POST /mcp` — MCP protocol (streamable HTTP transport)
-- `GET /health` — health check, returns `{"status": "ok", "service": "oitvoip-mcp", "transport": "http"}`
+- `GET /health` — health check, returns `{"status": "ok"}` (pure local probe, does not call the vendor API)
 
 ## Tool List
 
@@ -82,8 +82,23 @@ server — see Known Gaps.
 | `oitvoip_get_subscribers` | 列出指定域名下的用户/分机 | `domain`（必填） |
 | `oitvoip_get_cdr2` | 获取指定域名、指定日期范围内的通话详单（CDR） | `domain`、`start_date`、`end_date`（均必填） |
 
-Responses are the vendor's raw JSON (array or object depending on the
-method), pretty-printed, returned as-is.
+Responses are the vendor's JSON (array or object depending on the method),
+serialized compactly (no indentation, `ensure_ascii=False`). If a response
+would exceed ~20,000 characters, the largest list field is truncated and
+the result includes `truncated: true` plus the original count, rather than
+returning an unbounded blob. All 5 tools are read-only (`readOnlyHint`) —
+there are no write/delete tools in this service.
+
+On error, tools return a structured JSON error envelope instead of raising:
+
+```json
+{"error": {"code": "unauthorized", "message": "...", "retryable": false}}
+```
+
+`code` is one of `not_configured` / `unauthorized` / `not_found` /
+`invalid_argument` / `rate_limited` / `upstream_error`; `retryable`
+indicates whether the Agent may safely retry (true for `rate_limited` and
+`upstream_error`).
 
 ## 测试示例
 

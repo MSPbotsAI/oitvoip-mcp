@@ -92,6 +92,24 @@ def create_mcp_server(settings: Settings) -> FastMCP:
     # correctly behind a reverse proxy or docker network.
     mcp = FastMCP(
         name="oitvoip-mcp",
+        instructions=(
+            "Oitvoip is a hosted VoIP/UCaaS reseller platform built on the "
+            "NetSapiens PBX (ns-api). Data is organized as reseller -> domain "
+            "(tenant) -> subscriber (user/extension) -> device (registered SIP "
+            "endpoint), with call activity recorded as CDRs. Use "
+            "oitvoip_get_domains to see which domains this reseller account has "
+            "provisioned, oitvoip_get_resellers for reseller-level detail on one "
+            "domain, oitvoip_get_subscribers to list a domain's users/"
+            "extensions, oitvoip_get_devices to list its registered SIP "
+            "devices, and oitvoip_get_cdr2 to pull call detail records for a "
+            "domain within a date range. Typical flow: oitvoip_get_domains to "
+            "find a domain, then oitvoip_get_subscribers/oitvoip_get_devices/"
+            "oitvoip_get_cdr2 scoped to that domain. All 5 tools are read-only "
+            "queries; there are no write/delete tools in this service. "
+            "oitvoip_get_resellers and oitvoip_get_domains require "
+            "reseller/domain-admin-scoped credentials — a subscriber-level "
+            "account will get an unauthorized error from those two."
+        ),
         transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
     )
 
