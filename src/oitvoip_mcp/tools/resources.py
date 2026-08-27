@@ -27,7 +27,14 @@ def register(mcp: FastMCP, client_factory: Callable[[], OitvoipClient | None]) -
     @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
     async def oitvoip_get_resellers(
         domain: Annotated[
-            str, Field(description="Domain to look up (get one from oitvoip_get_domains).")
+            str,
+            Field(
+                description=(
+                    "Domain to look up (get one from oitvoip_get_domains) — "
+                    'a vendor domain string like "example.58900.service", '
+                    "not a company display name."
+                )
+            ),
         ],
     ) -> str:
         """Get reseller-level details for a domain."""
@@ -45,7 +52,14 @@ def register(mcp: FastMCP, client_factory: Callable[[], OitvoipClient | None]) -
     @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
     async def oitvoip_get_devices(
         domain: Annotated[
-            str, Field(description="Domain to look up (get one from oitvoip_get_domains).")
+            str,
+            Field(
+                description=(
+                    "Domain to look up (get one from oitvoip_get_domains) — "
+                    'a vendor domain string like "example.58900.service", '
+                    "not a company display name."
+                )
+            ),
         ],
     ) -> str:
         """List registered SIP devices/endpoints for a domain."""
@@ -61,7 +75,14 @@ def register(mcp: FastMCP, client_factory: Callable[[], OitvoipClient | None]) -
     @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
     async def oitvoip_get_subscribers(
         domain: Annotated[
-            str, Field(description="Domain to look up (get one from oitvoip_get_domains).")
+            str,
+            Field(
+                description=(
+                    "Domain to look up (get one from oitvoip_get_domains) — "
+                    'a vendor domain string like "example.58900.service", '
+                    "not a company display name."
+                )
+            ),
         ],
     ) -> str:
         """List subscribers (users/extensions) for a domain."""
@@ -77,13 +98,30 @@ def register(mcp: FastMCP, client_factory: Callable[[], OitvoipClient | None]) -
     @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
     async def oitvoip_get_cdr2(
         domain: Annotated[
-            str, Field(description="Domain to look up (get one from oitvoip_get_domains).")
+            str,
+            Field(
+                description=(
+                    "Domain to look up (get one from oitvoip_get_domains) — "
+                    'a vendor domain string like "example.58900.service", '
+                    "not a company display name."
+                )
+            ),
         ],
         start_date: Annotated[
-            str, Field(description='Range start, format "YYYY-MM-DD HH:MM:SS".')
+            str,
+            Field(
+                description='Range start, format "YYYY-MM-DD HH:MM:SS" — a '
+                'space, not "T", between date and time (not ISO 8601).',
+                pattern=r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$",
+            ),
         ],
         end_date: Annotated[
-            str, Field(description='Range end, format "YYYY-MM-DD HH:MM:SS".')
+            str,
+            Field(
+                description='Range end, format "YYYY-MM-DD HH:MM:SS" — a '
+                'space, not "T", between date and time (not ISO 8601).',
+                pattern=r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$",
+            ),
         ],
     ) -> str:
         """Get call detail records (CDRs) for a domain within a date range."""
