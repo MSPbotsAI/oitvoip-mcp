@@ -107,15 +107,15 @@ re-authenticates fresh on every single tool call rather than caching it
 across MCP requests — nothing is cached or persisted. Every real ns-api
 call then sends `Authorization: Bearer <access_token>`.
 
-### HEADER 授权参数说明
+### HEADER Authorization Parameters
 
-| Header | 类型 | 是否必填 | 默认值 | 枚举值 | 字段描述 | Example |
+| Header | Type | Required | Default | Allowed values | Description | Example |
 |---|---|---|---|---|---|---|
-| `X-Oitvoip-Site` | string | 是 | 无 | 无 | 租户 PBX 主机名（不含协议前缀） | `pbx.example.com` |
-| `X-Oitvoip-Client-Id` | string | 是 | 无 | 无 | NetSapiens OAuth2 API Client ID | `58900.mspbot` |
-| `X-Oitvoip-Client-Secret` | string | 是 | 无 | 无 | NetSapiens OAuth2 API Client Secret | `a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6` |
-| `X-Oitvoip-Username` | string | 是 | 无 | 无 | Subscriber 登录名（含域名后缀） | `1000@example` |
-| `X-Oitvoip-Password` | string | 是 | 无 | 无 | 对应密码 | `••••••••` |
+| `X-Oitvoip-Site` | string | Yes | None | None | Tenant PBX hostname (without protocol prefix) | `pbx.example.com` |
+| `X-Oitvoip-Client-Id` | string | Yes | None | None | NetSapiens OAuth2 API Client ID | `58900.mspbot` |
+| `X-Oitvoip-Client-Secret` | string | Yes | None | None | NetSapiens OAuth2 API Client Secret | `a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6` |
+| `X-Oitvoip-Username` | string | Yes | None | None | Subscriber login name (including the domain suffix) | `1000@example` |
+| `X-Oitvoip-Password` | string | Yes | None | None | Corresponding password | `••••••••` |
 
 Missing any header returns `401`:
 ```json
@@ -134,10 +134,10 @@ HTTP-level error from this server — see Known Gaps.
 
 ## Environment Variables
 
-| Variable | 类型 | 是否必填 | 默认值 | 说明 |
+| Variable | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `MCP_HTTP_PORT` | int | 否 | `8080` | HTTP 监听端口 |
-| `MCP_HTTP_HOST` | string | 否 | `0.0.0.0` | HTTP 监听地址 |
+| `MCP_HTTP_PORT` | int | No | `8080` | HTTP listen port |
+| `MCP_HTTP_HOST` | string | No | `0.0.0.0` | HTTP listen address |
 
 ## MCP Endpoint
 
@@ -146,13 +146,13 @@ HTTP-level error from this server — see Known Gaps.
 
 ## Tool List
 
-| Tool | 功能 | 参数 |
+| Tool | Description | Parameters |
 |---|---|---|
-| `oitvoip_get_domains` | 列出该 reseller 账号下所有已开通的域名（租户） | 无 |
-| `oitvoip_get_resellers` | 获取指定域名的 reseller 级别详情 | `domain`（必填） |
-| `oitvoip_get_devices` | 列出指定域名下已注册的 SIP 设备/终端 | `domain`（必填） |
-| `oitvoip_get_subscribers` | 列出指定域名下的用户/分机 | `domain`（必填） |
-| `oitvoip_get_cdr2` | 获取指定域名、指定日期范围内的通话详单（CDR） | `domain`、`start_date`、`end_date`（均必填） |
+| `oitvoip_get_domains` | List all provisioned domains (tenants) under the reseller account | None |
+| `oitvoip_get_resellers` | Get reseller-level details for a given domain | `domain` (required) |
+| `oitvoip_get_devices` | List the registered SIP devices/endpoints under a given domain | `domain` (required) |
+| `oitvoip_get_subscribers` | List the users/extensions under a given domain | `domain` (required) |
+| `oitvoip_get_cdr2` | Get call detail records (CDR) for a given domain and date range | `domain`, `start_date`, `end_date` (all required) |
 
 Responses are the vendor's JSON (array or object depending on the method),
 serialized compactly (no indentation, `ensure_ascii=False`). If a response
@@ -172,7 +172,7 @@ On error, tools return a structured JSON error envelope instead of raising:
 indicates whether the Agent may safely retry (true for `rate_limited` and
 `upstream_error`).
 
-## 测试示例
+## Test Example
 
 ```bash
 # Health check
